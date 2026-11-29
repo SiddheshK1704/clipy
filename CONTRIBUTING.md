@@ -83,6 +83,18 @@ skip when it is unavailable; pure and stub-server tests still run. Set
 `CLIPY_FFMPEG` to the full path of a custom ffmpeg executable to use it for
 both test fixtures and transcription. The other package tests run anywhere.
 
+To run every package test, the virtual-display ones included, without
+installing any of that yourself, open the repository in its dev container
+(`.devcontainer/`) with VS Code's Dev Containers extension or GitHub
+Codespaces. It is the CI packages job: Ubuntu 24.04, Node 24, the pnpm from
+`packageManager`, and ffmpeg, Xvfb, xauth, libxtst6, python3 and bzip2, with
+`pnpm install --frozen-lockfile` already run, so `pnpm run typecheck && pnpm
+test` works straight away. On Windows, use "Dev Containers: Clone Repository in
+Container Volume" rather than opening your checkout: the container's install
+shares your checkout's `node_modules` and would rewrite it for Linux. `node
+scripts/devcontainer.test.mjs` (part of `pnpm test`) checks that the container
+still matches the CI job.
+
 `packages/moments/src/generated/` is generated from the code the hosted
 Clipy uses, so both pick moments the same way. Propose changes to it in a
 pull request as usual; a maintainer applies the change at its source so the
