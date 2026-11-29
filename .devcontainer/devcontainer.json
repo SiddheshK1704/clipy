@@ -1,0 +1,26 @@
+// The CI "Packages (Linux)" job as a dev container: Ubuntu 24.04, Node 24, the
+// pnpm from package.json's packageManager (via corepack), and the tools that
+// let the capture tests record a real virtual display. See CONTRIBUTING.md.
+{
+  "name": "Clipy packages",
+  // Pinned by digest, like the actions in .github/workflows, so the tag cannot
+  // move to a different image after review. Ubuntu 24.04 (noble) matches the
+  // ubuntu-24.04 runner.
+  "image": "mcr.microsoft.com/devcontainers/base:3.0.14-noble@sha256:88171bb581e19bbb45db77a16a3a5475e2f9ddce025b044c2e5a69a6a1e24fa1",
+  "features": {
+    // pnpm comes from corepack below, not from the feature.
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24",
+      "pnpmVersion": "none"
+    }
+  },
+  "containerEnv": {
+    "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
+  },
+  // The same apt packages as the CI job, plus two the GitHub runner already
+  // has: python3 (the full package, with ctypes, which the pointer helper, the
+  // display access grant and the XTest test driver use; this image has no
+  // python3) and bzip2 (this image has it today; listed so the model archive
+  // tests cannot start skipping if a later image drops it).
+  "onCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg xvfb xauth libxtst6 python3 bzip2 && corepack enable && pnpm install --frozen-lockfile"
+}
